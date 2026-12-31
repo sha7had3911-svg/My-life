@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>وجودك بحياتي عيد</title>
+  <style>
+    :root {
+      --bg: #f5efe8;
+      --card: #fbf8f4;
+      --ink: #3c2a24;
+      --muted: #7c675e;
+      --accent: #5e382e;
+      --border: #e6d8cb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: "Tahoma", "Segoe UI", system-ui, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(166, 136, 118, 0.08) 0 2px, transparent 2px),
+        radial-gradient(circle at 80% 80%, rgba(166, 136, 118, 0.08) 0 2px, transparent 2px);
+      background-size: 48px 48px;
+      color: var(--ink);
+      line-height: 1.95;
+    }
+
+    .edit-toggle {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 40;
+      border: 1px solid var(--border);
+      background: rgba(251, 248, 244, 0.95);
+      color: var(--accent);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(60, 42, 36, 0.08);
+    }
+
+    .editor-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(36, 24, 19, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .editor-backdrop.open { display: flex; }
+
+    .editor-modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--card);
+      border-radius: 22px;
+      padding: 22px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+    }
+
+    .editor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+
+    .editor-header h2 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--accent);
+    }
+
+    .close-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+
+    .field { margin-bottom: 12px; }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      background: #fff;
+    }
+
+    .field textarea {
+      min-height: 180px;
+      resize: vertical;
+    }
+
+    .save-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 58px 18px 84px;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .ornament {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: #9e8173;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .ornament::before,
+    .ornament::after {
+      content: "";
+      width: 56px;
+      height: 1px;
+      background: #d8c6b8;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(28px, 6vw, 40px);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 32px 22px;
+      text-align: center;
+      box-shadow: 0 18px 45px rgba(94, 56, 46, 0.08);
+    }
+
+    .card-top-line {
+      width: 140px;
+      height: 1px;
+      background: #dfd0c3;
+      margin: 0 auto 24px;
+    }
+
+    .card-title {
+      margin: 0 0 6px;
+      font-size: 30px;
+      color: var(--ink);
+    }
+
+    .card-subtitle {
+      margin: 0 0 28px;
+      font-style: italic;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .disc-ring {
+      width: 124px;
+      height: 124px;
+      margin: 0 auto 28px;
+      border-radius: 50%;
+      background: #efe6dc;
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 0 0 10px #f9f5f0, 0 8px 20px rgba(60, 42, 36, 0.08);
+    }
+
+    .disc-core {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--card);
+      display: grid;
+      place-items: center;
+      color: #8b7369;
+      font-size: 24px;
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: none;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      padding: 12px 30px;
+      font-size: 16px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .hint {
+      margin-top: 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .section {
+      margin-top: 34px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 28px 24px;
+      box-shadow: 0 14px 36px rgba(94, 56, 46, 0.06);
+    }
+
+    .section h2 {
+      margin: 0 0 16px;
+      font-size: 22px;
+      color: var(--accent);
+      text-align: center;
+    }
+
+    .dedication-text {
+      white-space: pre-line;
+      font-size: 16.5px;
+      color: var(--ink);
+    }
+
+    .player-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      text-align: center;
+    }
+
+    .vinyl {
+      width: 136px;
+      height: 136px;
+      border-radius: 50%;
+      background: repeating-radial-gradient(circle, #2b1e1a 0 4px, #3b2a25 4px 8px);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.18);
+    }
+
+    .vinyl.spinning { animation: spin 7s linear infinite; }
+
+    .vinyl-label {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #e9d9c8;
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--accent);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .audio-status {
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 20px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <button class="edit-toggle" id="openEditorBtn" type="button">تعديل النصوص</button>
+
+  <div class="editor-backdrop" id="editorBackdrop" aria-hidden="true">
+    <div class="editor-modal">
+      <div class="editor-header">
+        <h2>تعديل نصوص الإهداء</h2>
+        <button class="close-btn" id="closeEditorBtn" type="button">إغلاق</button>
+      </div>
+      <div class="field">
+        <label for="inputHero">العبارة الترحيبية (الغلاف)</label>
+        <input id="inputHero" type="text" />
+      </div>
+      <div class="field">
+        <label for="inputCardTitle">عبارة البطاقة</label>
+        <input id="inputCardTitle" type="text" />
+      </div>
+      <div class="field">
+        <label for="inputDedication">رسالة الإهداء</label>
+        <textarea id="inputDedication"></textarea>
+      </div>
+      <button class="save-btn" id="saveEditorBtn" type="button">حفظ وتحديث الصفحة</button>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <header class="hero">
+      <div class="ornament">♥</div>
+      <h1 class="hero-title" id="heroTitle">وجودك بحياتي عيد</h1>
+    </header>
+
+    <section class="card">
+      <div class="card-top-line"></div>
+      <h2 class="card-title" id="cardTitle">احبك</h2>
+      <p class="card-subtitle">One lifetime, still</p>
+
+      <div class="disc-ring">
+        <div class="disc-core">♥</div>
+      </div>
+
+      <a class="cta-btn" href="#dedication">اضغط هنا ⌄</a>
+      <p class="hint">اضغط على الزر أو مرّر للأسفل</p>
+    </section>
+
+    <section class="section" id="dedication">
+      <h2>إهداء لك</h2>
+      <div class="dedication-text" id="dedicationText">أحبك مدري كيف أوصف لك مكانتك بقلبي بس أنت من أجمل الأشياء اللي صارت لي وجودك لحاله يحلّي أيامي أحبك وأحب تفاصيلك الصغيرة قبل الكبيرة أحب سوالفك وضحكتك وبوساتك لي حتى أبسط الأشياء اللي تسويها أحبها وأحبك فيها يمكن ما أعرف أعبّر دايم ويمكن كلامي ما يوصف اللي بداخلي بس اللي بداخلي كثير كثير أكثر من إن الكلام يقدر يوصفه
+
+أبيك تعرف إن لك بقلبي محبة ما تشبه أي محبة وإنك شخص غالي علي بشكل ما تتخيله وإن مهما قلت لك أحبك أحسها قليلة بحقك وبحق كل الشعور اللي أحمله لك أحب شعور إني ألقى فيك شخص أشاركه يومي وتفاصيلي وأحب إني أقدر أكون على طبيعتي معك من غير ما أفكر أو أتردد أحب إنك صرت جزء من أيامي وإن أشياء كثيرة صارت أحلى لمجرد إنك موجود فيها
+
+وأبيك تعرف إنك مو بس شخص أحبه أنت شخص أتمنى أعيش معه أجمل أيامي وأشاركه ضحكاتي وأحلامي وحتى الأيام العادية اللي ما فيها شيء مميز لأن وجودك هو اللي يخليها مميزة أبي أكون لك دايم المكان اللي ترتاح فيه والقلب اللي يحتويك والشخص اللي تلقاه معك في كل ظروفك وأبيك ما تشك يوم في محبتك بقلبي
+
+الله لا يحرمني منك ولا من وجودك ولا من حبك لي يا رب دايم مع بعض وبداية مالها نهاية ونحتفل بسنتين وثلاث ولآخر العمر من غير شر أبي سنيننا الجاية تكون أحلى من كل اللي فات ونعيش ذكريات كثيرة نرجع لها ونبتسم ونكبر وإحنا للحين نحب بعض بنفس اللهفة ويمكن أكثر
+
+وإذا كان لي أمنية أكررها كل يوم فهي إن ربي يديمك لي ويديم محبتنا ويبعد عنا كل شيء يزعل قلوبنا ويكتب لنا الخير والسعادة مع بعض
+
+كل عام وأنت حُب حياتي وأجمل أقداري وأحلى شخص عرفه قلبي
+
+أحبك اليوم وبكرة وكل يوم أكثر من اللي قبله وأتمنى ما يجي يوم إلا وإحنا مع بعض ونحتفل بحبنا من جديد
+
+أحبك وكل عام وإحنا لبعض وكل عام وأنت لي وأنا لك ❣️</div>
+    </section>
+
+    <section class="section" id="music">
+      <h2>معاك الدنيا</h2>
+      <div class="player-box">
+        <div class="vinyl" id="vinylDisc">
+          <div class="vinyl-label">معاك</div>
+        </div>
+        <div class="controls">
+          <button class="mini-btn" id="toggleSpinBtn" type="button">تشغيل / إيقاف الأغنية</button>
+          <label class="mini-btn" for="audioFile">إرفاق ملف صوتي من جهازك</label>
+          <input id="audioFile" type="file" accept="audio/*" hidden />
+        </div>
+        <div class="audio-status" id="audioStatus"></div>
+        <audio id="audioPlayer" src="./maak-al-donya.mp3" controls preload="metadata" loop style="width: 100%; max-width: 420px;"></audio>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "dedication_page_new_v1";
+    const backdrop = document.getElementById("editorBackdrop");
+    const openBtn = document.getElementById("openEditorBtn");
+    const closeBtn = document.getElementById("closeEditorBtn");
+    const saveBtn = document.getElementById("saveEditorBtn");
+
+    const heroEl = document.getElementById("heroTitle");
+    const cardTitleEl = document.getElementById("cardTitle");
+    const dedicationEl = document.getElementById("dedicationText");
+
+    const inputHero = document.getElementById("inputHero");
+    const inputCardTitle = document.getElementById("inputCardTitle");
+    const inputDedication = document.getElementById("inputDedication");
+
+    const vinylDisc = document.getElementById("vinylDisc");
+    const toggleSpinBtn = document.getElementById("toggleSpinBtn");
+    const audioFile = document.getElementById("audioFile");
+    const audioPlayer = document.getElementById("audioPlayer");
+    const audioStatus = document.getElementById("audioStatus");
+
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (saved) {
+      if (saved.hero) heroEl.textContent = saved.hero;
+      if (saved.cardTitle) cardTitleEl.textContent = saved.cardTitle;
+      if (saved.dedication) dedicationEl.textContent = saved.dedication;
+    }
+
+    function openEditor() {
+      inputHero.value = heroEl.textContent;
+      inputCardTitle.value = cardTitleEl.textContent;
+      inputDedication.value = dedicationEl.textContent;
+      backdrop.classList.add("open");
+      backdrop.setAttribute("aria-hidden", "false");
+    }
+
+    function closeEditor() {
+      backdrop.classList.remove("open");
+      backdrop.setAttribute("aria-hidden", "true");
+    }
+
+    openBtn.addEventListener("click", openEditor);
+    closeBtn.addEventListener("click", closeEditor);
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) closeEditor();
+    });
+
+    saveBtn.addEventListener("click", () => {
+      heroEl.textContent = inputHero.value.trim() || "وجودك بحياتي عيد";
+      cardTitleEl.textContent = inputCardTitle.value.trim() || "احبك";
+      dedicationEl.textContent = inputDedication.value;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        hero: heroEl.textContent,
+        cardTitle: cardTitleEl.textContent,
+        dedication: dedicationEl.textContent
+      }));
+      closeEditor();
+    });
+
+    let autoplayAttempted = false;
+    function tryStartOnGesture() {
+      if (autoplayAttempted || !audioPlayer.paused) return;
+      autoplayAttempted = true;
+      audioPlayer.play().catch(() => {});
+    }
+    document.addEventListener("pointerdown", tryStartOnGesture, { once: true });
+
+    toggleSpinBtn.addEventListener("click", async () => {
+      if (audioPlayer.paused) {
+        try {
+          await audioPlayer.play();
+          vinylDisc.classList.add("spinning");
+          audioStatus.textContent = "";
+        } catch {
+          audioStatus.textContent = "ارفع maak-al-donya.mp3 بجانب index.html أو اختره من جهازك.";
+        }
+      } else {
+        audioPlayer.pause();
+        vinylDisc.classList.remove("spinning");
+      }
+    });
+
+    audioPlayer.addEventListener("play", () => {
+      vinylDisc.classList.add("spinning");
+      audioStatus.textContent = "";
+    });
+
+    audioPlayer.addEventListener("pause", () => {
+      vinylDisc.classList.remove("spinning");
+    });
+
+    audioPlayer.addEventListener("error", () => {
+      vinylDisc.classList.remove("spinning");
+      audioStatus.textContent = "ملف maak-al-donya.mp3 غير موجود في المستودع بعد.";
+    });
+
+    audioFile.addEventListener("change", () => {
+      const file = audioFile.files && audioFile.files[0];
+      if (!file) return;
+      audioPlayer.src = URL.createObjectURL(file);
+      audioPlayer.play().catch(() => {});
+      vinylDisc.classList.add("spinning");
+    });
+  </script>
+</body>
+</html>
